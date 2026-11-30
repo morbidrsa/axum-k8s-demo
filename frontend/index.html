@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Axum + MariaDB Auth Demo</title>
+    <style>
+     body { font-family: system-ui, sans-serif; max-width: 500px; margin: 4rem auto; padding: 1rem; }
+     input, button { padding: 0.6rem, font-size: 1rem; margin-top: 0.5rem; width: 100%; box-sizing: border-box; }
+     pre { background: #f4f4f4; paddig: 1rem; border-radius: 4px; overlow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <h2>API Key Authentication</h2>
+    <label for="apiKey">Enter Api Key (try <code>my-secret-k8s-key</code>):</label>
+    <input type="text" id="apiKey" value="my-secret-k8s-key" />
+    <button onclick="fetchSecret()">Call Protected Endpoint</button>
+    <h3>Response:</h3>
+    <pre id="output">Click the button to test...</pre>
+
+    <script>
+      async function fetchSecret() {
+        const key = document.getElementById('apiKey').value;
+        const output = document.getElementById('output');
+        output.textContent = 'Loading ...';
+
+        try {
+          const res = await fetch('/api/secret', {
+            headers: { 'x-api-key': key }
+          });
+
+          if (!res.ok) {
+            output.textContent = `Error: ${res.status} ${res.statusText}`;
+            return;
+          }
+
+          const data = await res.json();
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          output.textContent = 'Network error: ' + err.message;
+        }
+      }
+    </script>
+  </body>
+</html>
+
